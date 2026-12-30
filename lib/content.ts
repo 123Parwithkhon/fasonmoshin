@@ -7,8 +7,8 @@ export type Item = {
   image: string | null; slug: string; visible: boolean;
 };
 export type Kind = "slides" | "news" | "reviews";
-export type ProductSet = { id: number; title: string; title_tg: string; slugs: string[] };
-export type Settings = Record<"title" | "title_tg" | "delivery" | "delivery_tg" | "phone" | "instagram", string>;
+export type ProductSet = { id: number; title: string; title_tg: string; slugs: string[]; image?: string | null };
+export type Settings = Record<"title" | "title_tg" | "delivery" | "delivery_tg" | "phone" | "instagram" | "delivery_image" | "contact_image", string>;
 export type Content = Record<Kind, Item[]> & { categories: Category[]; sets: ProductSet[]; settings: Settings };
 
 const review = (id: number, title: string, text: string): Item =>
@@ -29,14 +29,14 @@ const defaults: Content = {
     title: "Аксессуары для вашей машины", title_tg: "Лавозимот барои мошини шумо",
     delivery: "Доставка по всей РТ. Сроки, оплата, гарантия и возврат: уточнить.",
     delivery_tg: "Расонидан дар тамоми ҶТ. Мӯҳлат, пардохт, кафолат ва баргардонидан: аниқ карда мешавад.",
-    phone: "+992871112323", instagram: "https://www.instagram.com/fasonmoshin_tj",
+    phone: "+992871112323", instagram: "https://www.instagram.com/fasonmoshin_tj", delivery_image: "", contact_image: "",
   },
 };
 
 export async function readContent(): Promise<Content> {
   try {
     const saved = JSON.parse(await readFile("data/content.json", "utf8")) as Partial<Content>;
-    return { ...structuredClone(defaults), ...saved };
+    return { ...structuredClone(defaults), ...saved, settings: { ...defaults.settings, ...saved.settings } };
   } catch (e) {
     if ((e as NodeJS.ErrnoException).code !== "ENOENT") throw e;
     return structuredClone(defaults);

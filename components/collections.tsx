@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { readContent } from "@/lib/content";
 import { dict, nameOf } from "@/lib/i18n";
@@ -15,6 +16,7 @@ export async function Collections() {
       <div className="grid gap-6 md:grid-cols-3">
         {sets.map((s) => (
           <div key={s.id} className="rounded-lg bg-card p-4">
+            {s.image && <Image src={s.image} alt="" width={600} height={400} className="mb-3 h-40 w-full rounded-lg object-cover" />}
             <h3 className="mb-2 border-b-2 border-primary pb-2 font-bold">{lang === "tg" && s.title_tg ? s.title_tg : s.title}</h3>
             {products.filter((p) => s.slugs.includes(p.slug)).map((p) => (
               <Link key={p.id} href={`/product/${p.slug}`} className="flex justify-between gap-3 py-2">

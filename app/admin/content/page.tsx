@@ -32,7 +32,7 @@ export default async function ContentAdmin() {
           {products.map((p) => <option key={p.id} value={p.slug}>{p.name_ru}</option>)}
         </select>
       )}
-      {kind !== "reviews" && <input className={field} type="file" name="photo" accept="image/jpeg,image/png,image/webp" />}
+      <label className="block">Фото<input className={field} type="file" name="photo" accept="image/jpeg,image/png,image/webp" /></label>
       <label className="mr-4"><input type="checkbox" name="visible" defaultChecked={x?.visible ?? true} /> Показывать</label>
       {x && <label><input type="checkbox" name="remove" /> Удалить</label>}
       <button className={`${btn} block`}>Сохранить</button>
@@ -50,6 +50,12 @@ export default async function ContentAdmin() {
             <label key={k} className="block">{labels[k]}
               <input className={field} name={k} defaultValue={content.settings[k]} required />
             </label>
+          ))}
+          {([["delivery_image", "Фото: доставка и гарантии"], ["contact_image", "Фото: контакты"]] as const).map(([k, label]) => (
+            <div key={k}>
+              <label className="block">{label}<input className={field} type="file" name={k} accept="image/jpeg,image/png,image/webp" /></label>
+              {content.settings[k] && <label><input type="checkbox" name={`remove_${k}`} /> Убрать фото</label>}
+            </div>
           ))}
           <button className={btn}>Сохранить</button>
         </form>

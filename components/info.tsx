@@ -32,6 +32,7 @@ export async function Info() {
         <h2 className="mb-4 text-2xl font-black">{t.reviews}</h2>
         {reviews.filter((r) => r.visible).map((r) => (
           <figure key={r.id} className="mb-4 border-l-2 border-primary pl-4">
+            {r.image && <Image src={r.image} alt="" width={600} height={400} className="mb-2 h-40 w-full max-w-sm rounded-lg object-cover" />}
             <blockquote>«{pick(r.text, r.text_tg)}»</blockquote>
             <figcaption className="text-muted-foreground">{r.title}</figcaption>
           </figure>
@@ -39,10 +40,12 @@ export async function Info() {
       </section>
       <section>
         <h2 className="mb-4 text-2xl font-black">{t.delivery}</h2>
+        {settings.delivery_image && <Image src={settings.delivery_image} alt="" width={1200} height={600} className="mb-3 h-56 w-full rounded-xl object-cover" />}
         <p>{pick(settings.delivery, settings.delivery_tg)}</p>
       </section>
       <section>
         <h2 className="mb-4 text-2xl font-black">{t.contacts}</h2>
+        {settings.contact_image && <Image src={settings.contact_image} alt="" width={1200} height={600} className="mb-3 h-56 w-full rounded-xl object-cover" />}
         <p><a href={`tel:${settings.phone}`} className="text-primary">{settings.phone}</a></p>
         <p><a href={settings.instagram} className="text-primary">Instagram</a></p>
       </section>
