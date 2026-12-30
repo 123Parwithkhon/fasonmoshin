@@ -1,19 +1,20 @@
 "use client";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { readUser, saveUser, useUser } from "@/components/auth-buttons";
 import { useCart } from "@/components/cart";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { readOrders, type DemoOrder } from "@/lib/demo-orders";
 
 const words = {
   ru: { login: "Вход", signup: "Регистрация", name: "Имя", phone: "Телефон", city: "Город", enter: "Войти",
     create: "Зарегистрироваться", toLogin: "Уже есть профиль? Войти", toSignup: "Нет профиля? Регистрация",
-    account: "Мой профиль", out: "Выйти", cart: "Перейти в корзину", missing: "Профиль с таким номером не найден.",
+    account: "Мой профиль", orders: "Мои заказы", none: "Заказов пока нет.", cur: "сомони", out: "Выйти", cart: "Перейти в корзину", missing: "Профиль с таким номером не найден.",
     demo: "Демо-режим: данные сохраняются только в этом браузере." },
   tg: { login: "Даромадан", signup: "Бақайдгирӣ", name: "Ном", phone: "Телефон", city: "Шаҳр", enter: "Даромадан",
     create: "Бақайд гирифтан", toLogin: "Профил доред? Дароед", toSignup: "Профил надоред? Бақайдгирӣ",
-    account: "Профили ман", out: "Баромадан", cart: "Ба сабад", missing: "Профил бо ин рақам ёфт нашуд.",
+    account: "Профили ман", orders: "Фармоишҳои ман", none: "Ҳоло фармоиш нест.", cur: "сомонӣ", out: "Баромадан", cart: "Ба сабад", missing: "Профил бо ин рақам ёфт нашуд.",
     demo: "Реҷаи намоишӣ: маълумот танҳо дар ҳамин браузер мемонад." },
 };
 
@@ -21,6 +22,8 @@ export function AccountForm({ signup }: { signup: boolean }) {
   const t = words[useCart().lang];
   const user = useUser();
   const [note, setNote] = useState("");
+  const [orders, setOrders] = useState<DemoOrder[]>([]);
+  useEffect(() => { setOrders(readOrders().filter((o) => o.phone === user?.phone)); }, [user]);
 
   function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -41,6 +44,15 @@ export function AccountForm({ signup }: { signup: boolean }) {
             <p className="text-xl font-bold">{user.name}</p>
             <p>{user.phone}<br />{user.city}</p>
             <Link href="/cart" className="block rounded-full bg-primary p-3 text-center font-bold text-primary-foreground">{t.cart}</Link>
+            <h2 className="text-xl font-bold">{t.orders}</h2>
+            {!orders.length && <p className="text-muted-foreground">{t.none}</p>}
+            {orders.map((o) => (
+              <article key={o.id} className="rounded-xl border p-3">
+                <b>№{o.id} · {o.date}</b>
+                {o.items.map((i) => <p key={i}>{i}</p>)}
+                <p className="font-bold text-primary">{o.total} {t.cur}</p>
+              </article>
+            ))}
             <Button variant="outline" className="w-full" onClick={() => saveUser({ ...user, active: false })}>{t.out}</Button>
           </>
         ) : (
