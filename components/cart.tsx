@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { createContext, useContext, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { useEdits } from "@/lib/edits";
 import type { Lang } from "@/lib/i18n";
 import { text } from "@/lib/text";
 import type { Product } from "@/lib/types";
@@ -11,9 +12,14 @@ type Cart = { lang: Lang; products: Product[]; items: Items; change: (id: number
 const Ctx = createContext<Cart>({ lang: "ru", products: [], items: {}, change: () => {} });
 export const useCart = () => useContext(Ctx);
 
-export function CartProvider({ lang, products, children }: { lang: Lang; products: Product[]; children: React.ReactNode }) {
+export function CartProvider({ lang, products: source, children }: { lang: Lang; products: Product[]; children: React.ReactNode }) {
   const [items, setItems] = useState<Items>({});
   const [ready, setReady] = useState(false);
+  const edits = useEdits("products");
+  const products = source.map((p) => {
+    const e = edits[p.id];
+    return e ? { ...p, name_ru: e.title ?? p.name_ru, price: e.price ?? p.price, image_url: e.image ?? p.image_url } : p;
+  });
   useEffect(() => {
     try { setItems(JSON.parse(localStorage.getItem("cart") ?? "{}") as Items); } catch {}
     setReady(true);

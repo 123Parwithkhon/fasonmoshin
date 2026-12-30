@@ -2,10 +2,16 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { useEdits } from "@/lib/edits";
 
 type Slide = { href: string; title: string; price: string; image: string | null };
 
-export function Slider({ slides }: { slides: Slide[] }) {
+export function Slider({ slides: source }: { slides: Slide[] }) {
+  const edits = useEdits("slides");
+  const slides = source.map((s, i) => {
+    const e = edits[i];
+    return e ? { ...s, title: e.title ?? s.title, price: e.text ?? s.price, image: e.image ?? s.image } : s;
+  });
   const track = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
