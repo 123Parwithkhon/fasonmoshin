@@ -1,69 +1,85 @@
 import Image from "next/image";
+import Link from "next/link";
+import { ImageIcon } from "lucide-react";
+import { AddButton } from "@/components/cart";
+import { Collections } from "@/components/collections";
+import { Info } from "@/components/info";
+import { Slider } from "@/components/slider";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { readContent } from "@/lib/content";
+import { dict, nameOf } from "@/lib/i18n";
+import { getLang } from "@/lib/lang";
+import { getProducts } from "@/lib/store";
 
-export default function Home() {
+type Props = { searchParams: Promise<{ q?: string; category?: string }> };
+
+export default async function Home({ searchParams }: Props) {
+  const products = await getProducts();
+  const { categories, slides, settings } = await readContent();
+  const { q = "", category = "" } = await searchParams;
+  const lang = await getLang();
+  const t = dict[lang];
+  const tg = lang === "tg";
+  const active = categories.find((c) => c.slug === category);
+  const search = q.trim().toLowerCase();
+  const list = products.filter(
+    (p) => (!active || p.category_id === active.id) && nameOf(lang, p).toLowerCase().includes(search),
+  );
+  const own = slides.filter((s) => s.visible).map((s) => ({
+    href: s.slug ? `/product/${s.slug}?s=${s.id}` : `/?s=${s.id}#catalog`,
+    title: (tg && s.title_tg) || s.title, price: (tg && s.text_tg) || s.text, image: s.image,
+  }));
+  const banner = own.length ? own : products.slice(0, 4).map((p) => ({
+    href: `/product/${p.slug}`, title: nameOf(lang, p), price: `${p.price} ${t.cur}`, image: p.image_url,
+  }));
+  const chip = (on: boolean) => `rounded-md border px-4 py-2 ${on ? "bg-primary text-primary-foreground" : ""}`;
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+    <main className="mx-auto max-w-6xl px-4 pb-24">
+      <section className="py-14">
+        <h1 className="max-w-3xl text-4xl font-black md:text-6xl">{(tg && settings.title_tg) || settings.title}</h1>
+        <a href="#catalog" className="mt-6 inline-block rounded-md bg-primary px-5 py-3 font-bold text-primary-foreground">{t.choose}</a>
+        {banner.length > 0 && <Slider slides={banner} />}
+      </section>
+
+      <section id="catalog" className="scroll-mt-16">
+        <form action="/" className="flex gap-2">
+          {active && <input type="hidden" name="category" value={active.slug} />}
+          <Input name="q" type="search" defaultValue={q} placeholder={t.search} aria-label={t.search} />
+          <Button type="submit">{t.find}</Button>
+        </form>
+        <nav className="my-4 flex flex-wrap gap-2">
+          <Link href="/" scroll={false} className={chip(!active)}>{t.all}</Link>
+          {categories.map((c) => (
+            <Link key={c.id} href={`/?category=${c.slug}`} scroll={false} className={chip(active?.id === c.id)}>{nameOf(lang, c)}</Link>
+          ))}
+        </nav>
+
+        {!list.length && <p className="py-10 text-muted-foreground">{t.empty}</p>}
+        <ul className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
+          {list.map((p) => (
+            <li key={p.id}>
+              <Card className="h-full gap-0 overflow-hidden p-0">
+                <div className="relative grid aspect-square place-items-center bg-muted">
+                  {p.image_url
+                    ? <Image src={p.image_url} alt={nameOf(lang, p)} fill sizes="(max-width: 768px) 50vw, 25vw" className="object-cover" />
+                    : <ImageIcon aria-hidden className="size-10 text-muted-foreground" />}
+                </div>
+                <div className="p-3">
+                  <h2><Link href={`/product/${p.slug}`}>{nameOf(lang, p)}</Link></h2>
+                  <p className="mt-1 text-xl font-bold text-primary">{p.price} {t.cur}</p>
+                </div>
+                {p.in_stock && <AddButton id={p.id} />}
+              </Card>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <Collections />
+      <Info />
+    </main>
   );
 }

@@ -1,26 +1,73 @@
 @import "tailwindcss";
-
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+html:root {
+  color-scheme: dark;
+  --background: #17191c; --foreground: #ffffff;
+  --card: #23272b; --card-foreground: #ffffff;
+  --muted: #2c3136; --muted-foreground: #aab1b8;
+  --primary: #ffc61a; --primary-foreground: #17191c;
+  --border: #3a4046; --input: #3a4046; --ring: #ffc61a;
+  --radius: 1rem;
+}
+
+@layer base {
+  * { border-color: var(--border); }
+  body {
+    background: var(--background); color: var(--foreground);
+    font-family: "Segoe UI", system-ui, Roboto, sans-serif;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* Шапка */
+header { background: color-mix(in srgb, var(--background) 85%, transparent); backdrop-filter: blur(10px); }
+
+/* Заголовки */
+h1 { letter-spacing: -0.03em; line-height: 1.05; }
+main > section:first-child h1 { font-size: clamp(2.5rem, 7vw, 5rem); }
+main > section:first-child h1::after,
+main h2.text-2xl::after {
+  content: ""; display: block; width: 4rem; height: 6px; margin-top: .75rem;
+  border-radius: 3px; background: var(--primary);
+}
+a[href="#catalog"] { padding: 1rem 2rem; border-radius: 999px; font-size: 1.1rem; }
+
+/* Слайдер: горы вместо пустоты, пока нет фото */
+.snap-start {
+  border: 1px solid var(--border);
+  background: var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 160' preserveAspectRatio='none'%3E%3Cpath d='M0 130L90 70l40 30 70-70 70 80 45-35 85 55' fill='none' stroke='%23ffc61a' stroke-width='3'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  border-radius: 1.25rem;
+}
+
+/* Поиск, категории, кнопки */
+[data-slot="input"] { height: 3rem; background: var(--card); }
+[data-slot="button"] { min-height: 2.75rem; font-weight: 700; }
+#catalog nav a { border-radius: 999px; }
+
+/* Карточки */
+[data-slot="card"] { border: 1px solid var(--border); transition: transform .25s, border-color .25s; }
+[data-slot="card"]:hover { transform: translateY(-6px); border-color: var(--primary); }
+
+/* Корзина */
+a[href="/cart"].fixed { box-shadow: 0 8px 24px #0009; }
+
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+  main > section:first-child > * { animation: rise .6s ease-out both; }
+  @keyframes rise { from { opacity: 0; transform: translateY(20px); } }
 }
