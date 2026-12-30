@@ -28,7 +28,7 @@ export function AuthButtons({ lang }: { lang: Lang }) {
   const user = useUser();
   const tg = lang === "tg";
   const yellow = "rounded-full bg-primary px-4 py-2 font-bold text-primary-foreground";
-  if (user?.active) return <Link href="/login" className={yellow}>{user.name}</Link>;
+  if (user?.active) return <Link href="/profile" className={yellow}>👤 {user.name}</Link>;
   return (
     <>
       <Link href="/login" className="rounded-full border px-4 py-2">{tg ? "Даромадан" : "Войти"}</Link>
