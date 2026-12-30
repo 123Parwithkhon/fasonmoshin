@@ -7,7 +7,7 @@ const root = "/fasonmoshin";
 
 for (const f of ["app/admin", "app/actions.ts", "app/car/actions.ts", "app/robots.ts",
   "app/sitemap.ts", "app/opengraph-image.tsx", "lib/supabase"]) rmSync(f, { recursive: true, force: true });
-cpSync("static", ".", { recursive: true });
+cpSync("static", ".", { recursive: true, filter: (src) => !src.endsWith("tsconfig.json") });
 rmSync("static", { recursive: true });
 appendFileSync("app/product/[slug]/page.tsx",
   "\nexport async function generateStaticParams() {\n  return (await getProducts()).map((p) => ({ slug: p.slug }));\n}\n");
