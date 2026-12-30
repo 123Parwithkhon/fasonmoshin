@@ -18,12 +18,15 @@ export async function readStore(): Promise<Store> {
     return JSON.parse(await readFile(file, "utf8")) as Store;
   } catch (e) {
     if ((e as NodeJS.ErrnoException).code !== "ENOENT") throw e;
-    return { products: seed, orders: [] };
+    const saved = await readFile("data/products.json", "utf8").catch(() => null);
+    return { products: saved ? (JSON.parse(saved) as Product[]) : seed, orders: [] };
   }
 }
 export async function writeStore(store: Store) {
   await mkdir(path.dirname(file), { recursive: true });
   await writeFile(file, JSON.stringify(store, null, 2));
+  // Только товары, без заказов: этот файл отправляется на GitHub.
+  await writeFile("data/products.json", JSON.stringify(store.products, null, 2));
 }
 export const getProducts = async () =>
   (await readStore()).products
