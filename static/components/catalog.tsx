@@ -1,4 +1,4 @@
-﻿"use client";
+﻿"use client"; import { MyCar } from "@/components/my-car";
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
@@ -21,7 +21,7 @@ export function Catalog({ categories }: { categories: Category[] }) {
 
   return (
     <section id="catalog" className="scroll-mt-16">
-      <Input list="goods" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t.search} aria-label={t.search} />
+      <MyCar /><Input list="goods" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t.search} aria-label={t.search} />
       <datalist id="goods">{products.map((p) => <option key={p.id} value={nameOf(lang, p)} />)}</datalist><nav className="my-4 flex flex-wrap gap-2">
         <button className={chip(!cat)} onClick={() => setCat(0)}>{t.all}</button>
         {categories.map((c) => (
@@ -50,3 +50,5 @@ export function Catalog({ categories }: { categories: Category[] }) {
     </section>
   );
 }
+
+

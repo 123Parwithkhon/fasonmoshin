@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -14,7 +14,7 @@ export function CarForm({ lang }: { lang: Lang }) {
   const t = labels[lang];
   return (
     <form className="space-y-3" onSubmit={(e) => {
-      e.preventDefault();
+      e.preventDefault(); localStorage.setItem("my_car", [car.brand, car.model, car.year].join(" "));
       window.location.href = `sms:+992871112323?body=${encodeURIComponent(`${car.brand} ${car.model}, ${car.year}`)}`;
     }}>
       {(["brand", "model", "year"] as const).map((k) => (
