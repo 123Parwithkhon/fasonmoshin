@@ -1,7 +1,7 @@
-"use client";
+﻿"use client";
 import { useEffect, useState } from "react";
 
-export type Edit = { title?: string; text?: string; price?: number; image?: string };
+export type Edit = { title?: string; text?: string; price?: number; image?: string; in_stock?: boolean };
 export type Edits = Record<string, Edit>;
 
 export function useEdits(section: string) {

@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 import Link from "next/link";
 import { createContext, useContext, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -18,7 +18,7 @@ export function CartProvider({ lang, products: source, children }: { lang: Lang;
   const edits = useEdits("products");
   const products = source.map((p) => {
     const e = edits[p.id];
-    return e ? { ...p, name_ru: e.title ?? p.name_ru, price: e.price ?? p.price, image_url: e.image ?? p.image_url } : p;
+    return e ? { ...p, in_stock: e.in_stock ?? p.in_stock, name_ru: e.title ?? p.name_ru, price: e.price ?? p.price, image_url: e.image ?? p.image_url } : p;
   });
   useEffect(() => {
     try { setItems(JSON.parse(localStorage.getItem("cart") ?? "{}") as Items); } catch {}

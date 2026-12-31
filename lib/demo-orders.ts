@@ -1,4 +1,4 @@
-export const statuses = { new: "Новый", confirmed: "Подтверждён", delivered: "Доставлен", cancelled: "Отменён" };
+﻿export const statuses = { new: "Новый", confirmed: "Подтверждён", shipping: "Передан курьеру", delivered: "Доставлен", cancelled: "Отменён" };
 export type Status = keyof typeof statuses;
 export type DemoUser = { name: string; phone: string; city: string };
 export type DemoOrder = { id: number; phone: string; date: string; items: string[]; total: number; status: Status };
