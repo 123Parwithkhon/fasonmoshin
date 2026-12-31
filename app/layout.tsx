@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+﻿import type { Metadata } from "next"; import { Footer } from "@/components/footer";
 import { CartLink, CartProvider } from "@/components/cart";
 import { Header } from "@/components/header";
 import { getLang } from "@/lib/lang";
@@ -19,9 +19,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <CartProvider lang={lang} products={await getProducts()}>
           <Header />
           {children}
-          <CartLink />
+          <Footer /><CartLink />
         </CartProvider>
       </body>
     </html>
   );
 }
+
