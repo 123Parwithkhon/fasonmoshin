@@ -71,3 +71,6 @@ a[href="/cart"].fixed { box-shadow: 0 8px 24px #0009; }
   main > section:first-child > * { animation: rise .6s ease-out both; }
   @keyframes rise { from { opacity: 0; transform: translateY(20px); } }
 }
+body { display: flex; flex-direction: column; min-height: 100dvh; }
+body > main { width: 100%; }
+body > footer { margin-top: auto; }

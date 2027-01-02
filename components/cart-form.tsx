@@ -1,4 +1,4 @@
-﻿"use client";
+﻿"use client"; import { OrderById, Thumb } from "@/components/order-items";
 import Link from "next/link";
 import { useState } from "react";
 import { useUser } from "@/components/auth-buttons";
@@ -54,7 +54,7 @@ export function CartForm({ phone }: { phone: string }) {
       <main className="mx-auto max-w-md space-y-3 p-4 pt-12 pb-24 text-center">
         <p className="text-6xl text-primary">✓</p>
         <h1 className="text-3xl font-black">{t.saved}{done}</h1>
-        <p className="text-muted-foreground">{t.not} {phone}</p>
+        <OrderById id={done} /><p className="text-muted-foreground">{t.not} {phone}</p>
         <Link href="/track" className={main}>{t.track}</Link>
         {!user?.active && <Link href="/register" className="block rounded-full border p-3">{t.profile}</Link>}
       </main>
@@ -75,7 +75,7 @@ export function CartForm({ phone }: { phone: string }) {
           <div className="space-y-3">
             {lines.map((p) => (
               <div key={p.id} className={`${card} flex items-center justify-between gap-3`}>
-                <span>{nameOf(lang, p)}<br /><b className="text-primary">{p.price * items[p.id]} {t.cur}</b></span>
+                <Thumb src={p.image_url} /><span className="flex-1">{nameOf(lang, p)}<br /><b className="text-primary">{p.price * items[p.id]} {t.cur}</b></span>
                 <span className="flex items-center gap-3">
                   <Button variant="outline" aria-label="−" onClick={() => change(p.id, -1)}>−</Button>
                   {items[p.id]}
@@ -86,7 +86,7 @@ export function CartForm({ phone }: { phone: string }) {
             {extra.length > 0 && <h2 className="pt-2 font-bold">{t.more}</h2>}
             {extra.map((p) => (
               <div key={p.id} className="flex items-center justify-between gap-3 rounded-2xl border border-dashed border-primary p-3">
-                <span>{nameOf(lang, p)}<br /><b className="text-primary">{p.price} {t.cur}</b></span>
+                <Thumb src={p.image_url} /><span className="flex-1">{nameOf(lang, p)}<br /><b className="text-primary">{p.price} {t.cur}</b></span>
                 <Button onClick={() => change(p.id, 1)}>{t.add}</Button>
               </div>
             ))}
@@ -107,3 +107,5 @@ export function CartForm({ phone }: { phone: string }) {
     </main>
   );
 }
+
+

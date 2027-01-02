@@ -1,4 +1,4 @@
-"use client";
+﻿"use client"; import { OrderItems } from "@/components/order-items";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { saveUser, useUser } from "@/components/auth-buttons";
@@ -65,7 +65,7 @@ export default function Profile() {
       {orders.map((o) => (
         <article key={o.id} className="rounded-xl bg-card p-3">
           <b>№{o.id} · {o.date} · {t.status[o.status]}</b>
-          <p>{o.items.join(", ")}</p>
+          <OrderItems items={o.items} />
           <p className="font-bold text-primary">{o.total} {t.cur}</p>
         </article>
       ))}
@@ -74,3 +74,4 @@ export default function Profile() {
     </main>
   );
 }
+

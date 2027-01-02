@@ -1,4 +1,4 @@
-"use client";
+﻿"use client"; import { OrderItems } from "@/components/order-items";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { saveUser, useUser } from "@/components/auth-buttons";
@@ -53,7 +53,7 @@ export function AccountForm({ signup }: { signup: boolean }) {
             {orders.map((o) => (
               <article key={o.id} className="rounded-xl border p-3">
                 <b>№{o.id} · {o.date} · {statuses[o.status]}</b>
-                {o.items.map((i) => <p key={i}>{i}</p>)}
+                <OrderItems items={o.items} />
                 <p className="font-bold text-primary">{o.total} {t.cur}</p>
               </article>
             ))}
@@ -86,3 +86,4 @@ export function AccountForm({ signup }: { signup: boolean }) {
     </main>
   );
 }
+

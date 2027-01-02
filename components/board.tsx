@@ -1,4 +1,4 @@
-"use client";
+﻿"use client"; import { OrderItems } from "@/components/order-items";
 import { useEffect, useState } from "react";
 import { readOrders, readUsers, setStatus, statuses, type DemoOrder, type Status } from "@/lib/demo-orders";
 
@@ -50,7 +50,7 @@ export function Board({ stats }: { stats: boolean }) {
               <article key={o.id} draggable onDragStart={(e) => e.dataTransfer.setData("text/plain", String(o.id))} className={`${card} cursor-grab space-y-1 text-sm`}>
                 <b>№{o.id} · {name(o.phone)}</b>
                 <p>{o.phone}</p>
-                <p className="text-muted-foreground">{o.items.join(", ")}</p>
+                <OrderItems items={o.items} />
                 <p className="font-bold text-primary">{o.total} сомони</p>
                 <select aria-label="Статус" value={o.status} onChange={(e) => move(o.id, e.target.value as Status)} className="w-full rounded-md border bg-muted p-1">
                   {columns.map((s) => <option key={s} value={s}>{statuses[s]}</option>)}
@@ -63,3 +63,4 @@ export function Board({ stats }: { stats: boolean }) {
     </div>
   );
 }
+

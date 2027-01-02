@@ -1,4 +1,4 @@
-"use client";
+﻿"use client"; import { OrderItems } from "@/components/order-items";
 import { useState } from "react";
 import { useCart } from "@/components/cart";
 import { Button } from "@/components/ui/button";
@@ -29,10 +29,11 @@ export default function Track() {
         <article key={o.id} className="rounded-2xl bg-card p-4">
           <b>{t.order} №{o.id} · {o.date}</b>
           <p className="text-2xl font-black text-primary">{t.status[o.status]}</p>
-          <p>{o.total} {t.cur}</p>
+          <OrderItems items={o.items} /><p>{o.total} {t.cur}</p>
         </article>
       ))}
       <p className="text-sm text-muted-foreground">{t.demo}</p>
     </main>
   );
 }
+
