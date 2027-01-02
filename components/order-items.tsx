@@ -1,4 +1,5 @@
 "use client";
+import { usePathname, useRouter } from "next/navigation";
 import { useCart } from "@/components/cart";
 import { readOrders } from "@/lib/demo-orders";
 import { nameOf } from "@/lib/i18n";
@@ -16,12 +17,25 @@ export function Thumb({ src }: { src?: string | null }) {
 }
 
 export function OrderItems({ items }: { items: string[] }) {
-  const { products } = useCart();
+  const { lang, products, change } = useCart();
+  const path = usePathname();
+  const router = useRouter();
+  const find = (name: string) => products.find((x) => x.name_ru === name || nameOf("tg", x) === name);
+  const wanted = items.flatMap((line) => {
+    const [name, qty] = line.split(" × ");
+    const p = find(name);
+    return p?.in_stock && qty ? [{ id: p.id, qty: Number(qty) }] : [];
+  });
+  const repeat = () => {
+    wanted.forEach((w) => change(w.id, w.qty));
+    router.push("/cart");
+  };
   return (
+    <>
     <ul className="space-y-2 py-1">
       {items.map((line) => {
         const name = line.split(" × ")[0];
-        const p = products.find((x) => x.name_ru === name || nameOf("tg", x) === name);
+        const p = find(name);
         return (
           <li key={line} className="flex items-center gap-3">
             {p && <Thumb src={p.image_url} />}
@@ -30,6 +44,12 @@ export function OrderItems({ items }: { items: string[] }) {
         );
       })}
     </ul>
+    {/^\/(profile|track|login)/.test(path) && wanted.length > 0 && (
+      <button onClick={repeat} className="rounded-full border border-primary px-4 py-2 font-bold text-primary">
+        {lang === "tg" ? "Такрори фармоиш" : "Повторить заказ"}
+      </button>
+    )}
+    </>
   );
 }
 
